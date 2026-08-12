@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Workflow Semanal: Curriculum Hermes + n8n (12 Semanas)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+--bg: #0a0a0b;
+--bg-elevated: #141416;
+--bg-card: #18181b;
+--border: #27272a;
+--border-strong: #3f3f46;
+--fg: #fafafa;
+--fg-muted: #a1a1aa;
+--fg-subtle: #71717a;
+--accent: #eab308;
+--accent-soft: #fef08a;
+--accent-dim: rgba(234,179,8,0.12);
+--success: #22c55e;
+--success-dim: rgba(34,197,94,0.12);
+--danger: #ef4444;
+--warning: #f97316;
+--info: #3b82f6;
+--radius: 12px;
+--radius-sm: 8px;
+--shadow: 0 4px 24px rgba(0,0,0,0.4);
+--shadow-lg: 0 12px 48px rgba(0,0,0,0.5);
+--transition: 200ms ease;
+--max-w: 980px;
+}
+
+@media (prefers-color-scheme: light) {
+:root {
+--bg: #fafafa;
+--bg-elevated: #ffffff;
+--bg-card: #f4f4f5;
+--border: #e4e4e7;
+--border-strong: #d4d4d8;
+--fg: #18181b;
+--fg-muted: #52525b;
+--fg-subtle: #71717a;
+--accent: #ca8a04;
+--accent-dim: rgba(202,138,4,0.1);
+--success: #16a34a;
+--success-dim: rgba(22,163,74,0.1);
+--shadow: 0 4px 24px rgba(0,0,0,0.08);
+--shadow-lg: 0 12px 48px rgba(0,0,0,0.12);
+}
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+font-family: 'Space Grotesk', system-ui, sans-serif;
+background: var(--bg);
+color: var(--fg);
+line-height: 1.6;
+font-size: 16px;
+-webkit-font-smoothing: antialiased;
+min-height: 100vh;
+padding: 32px 16px 64px;
+}
+
+code, pre, .mono { font-family: 'JetBrains Mono', monospace; }
+
+.page {
+max-width: var(--max-w);
+margin: 0 auto;
+}
+
+.header {
+text-align: center;
+margin-bottom: 40px;
+padding-bottom: 24px;
+border-bottom: 1px solid var(--border);
+position: relative;
+}
+.header::after {
+content: '';
+position: absolute;
+bottom: -1px;
+left: 50%;
+transform: translateX(-50%);
+width: 80px;
+height: 2px;
+background: linear-gradient(90deg, transparent, var(--accent), transparent);
+border-radius: 2px;
+}
+.badge {
+display: inline-block;
+padding: 6px 14px;
+background: var(--accent-dim);
+color: var(--accent);
+border-radius: 999px;
+font-size: 12px;
+font-weight: 600;
+letter-spacing: 0.05em;
+text-transform: uppercase;
+margin-bottom: 16px;
+}
+h1 {
+font-size: clamp(1.75rem, 4vw, 2.5rem);
+font-weight: 700;
+letter-spacing: -0.02em;
+margin-bottom: 8px;
+}
+.subtitle {
+color: var(--fg-muted);
+font-size: 1.05rem;
+font-weight: 400;
+}
+
+.section {
+margin-bottom: 32px;
+}
+.section-title {
+display: flex;
+align-items: center;
+gap: 12px;
+font-size: 1.1rem;
+font-weight: 600;
+margin-bottom: 16px;
+color: var(--fg);
+}
+.section-title::before {
+content: '';
+width: 4px;
+height: 24px;
+background: var(--accent);
+border-radius: 2px;
+}
+
+.card {
+background: var(--bg-card);
+border: 1px solid var(--border);
+border-radius: var(--radius);
+padding: 20px;
+transition: border-color var(--transition), box-shadow var(--transition);
+}
+.card:hover {
+border-color: var(--border-strong);
+box-shadow: var(--shadow);
+}
+
+.grid {
+display: grid;
+gap: 16px;
+}
+.grid-2 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.grid-3 { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.grid-4 { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+
+/* Weekly Rhythm Cards */
+.rhythm-card {
+position: relative;
+overflow: hidden;
+}
+.rhythm-card::before {
+content: '';
+position: absolute;
+left: 0;
+top: 0;
+bottom: 0;
+width: 3px;
+background: var(--accent);
+opacity: 0;
+transition: opacity var(--transition);
+}
+.rhythm-card:hover::before { opacity: 1; }
+.rhythm-card.current-week::before { opacity: 1; }
+.rhythm-card-header {
+display: flex;
+justify-content: space-between;
+align-items: baseline;
+margin-bottom: 12px;
+}
+.rhythm-week {
+font-size: 1.25rem;
+font-weight: 700;
+}
+.rhythm-phase {
+font-size: 0.75rem;
+font-weight: 600;
+text-transform: uppercase;
+letter-spacing: 0.05em;
+color: var(--accent);
+background: var(--accent-dim);
+padding: 4px 10px;
+border-radius: 999px;
+}
+.rhythm-topics {
+display: flex;
+flex-wrap: wrap;
+gap: 8px;
+margin-bottom: 12px;
+}
+.topic-tag {
+font-size: 0.8rem;
+background: var(--bg-elevated);
+border: 1px solid var(--border);
+color: var(--fg-muted);
+padding: 4px 10px;
+border-radius: var(--radius-sm);
+transition: all var(--transition);
+}
+.topic-tag:hover {
+border-color: var(--accent);
+color: var(--accent);
+}
+.rhythm-progress {
+display: flex;
+align-items: center;
+gap: 10px;
+}
+.progress-bar {
+flex: 1;
+height: 6px;
+background: var(--border);
+border-radius: 3px;
+overflow: hidden;
+}
+.progress-fill {
+height: 100%;
+background: var(--accent);
+border-radius: 3px;
+transition: width 0.4s ease;
+}
+.progress-text {
+font-size: 0.8rem;
+color: var(--fg-subtle);
+font-variant-numeric: tabular-nums;
+min-width: 45px;
+text-align: right;
+}
+
+/* Daily Schedule */
+.schedule-grid {
+display: grid;
+grid-template-columns: 120px 1fr;
+gap: 12px 16px;
+}
+.schedule-time {
+font-family: 'JetBrains Mono', monospace;
+font-size: 0.85rem;
+color: var(--fg-subtle);
+font-weight: 500;
+}
+.schedule-block {
+padding: 10px 14px;
+background: var(--bg-elevated);
+border: 1px solid var(--border);
+border-radius: var(--radius-sm);
+font-size: 0.9rem;
+transition: all var(--transition);
+}
+.schedule-block.study {
+border-left: 3px solid var(--info);
+background: rgba(59,130,246,0.06);
+}
+.schedule-block.trading {
+border-left: 3px solid var(--warning);
+background: rgba(249,115,22,0.06);
+}
+.schedule-block.fixed {
+border-left: 3px solid var(--danger);
+background: rgba(239,68,68,0.06);
+}
+.schedule-block.free {
+border-left: 3px solid var(--success);
+background: rgba(34,197,94,0.06);
+}
+.schedule-block:hover {
+border-color: var(--border-strong);
+transform: translateX(4px);
+}
+.schedule-label {
+font-size: 0.7rem;
+font-weight: 600;
+text-transform: uppercase;
+letter-spacing: 0.05em;
+color: var(--fg-subtle);
+margin-bottom: 4px;
+}
+.schedule-desc {
+font-weight: 500;
+}
+
+/* Checklist */
+.checklist {
+display: flex;
+flex-direction: column;
+gap: 10px;
+}
+.checklist-item {
+display: flex;
+align-items: flex-start;
+gap: 12px;
+padding: 12px 14px;
+background: var(--bg-elevated);
+border: 1px solid var(--border);
+border-radius: var(--radius-sm);
+transition: all var(--transition);
+cursor: pointer;
+}
+.checklist-item:hover {
+border-color: var(--border-strong);
+background: var(--bg-card);
+}
+.checklist-item.done {
+border-color: var(--success);
+background: var(--success-dim);
+}
+.checklist-checkbox {
+width: 22px;
+height: 22px;
+border: 2px solid var(--border-strong);
+border-radius: 6px;
+display: flex;
+align-items: center;
+justify-content: center;
+flex-shrink: 0;
+transition: all var(--transition);
+background: var(--bg);
+}
+.checklist-item.done .checklist-checkbox {
+background: var(--success);
+border-color: var(--success);
+}
+.checklist-checkbox svg {
+width: 14px;
+height: 14px;
+stroke: var(--success);
+display: none;
+}
+.checklist-item.done .checklist-checkbox svg { display: block; }
+.checklist-content { flex: 1; }
+.checklist-title {
+font-weight: 500;
+font-size: 0.95rem;
+}
+.checklist-item.done .checklist-title {
+color: var(--success);
+text-decoration: line-through;
+}
+.checklist-meta {
+font-size: 0.75rem;
+color: var(--fg-subtle);
+margin-top: 2px;
+display: flex;
+gap: 12px;
+flex-wrap: wrap;
+}
+.meta-tag {
+background: var(--bg);
+border: 1px solid var(--border);
+padding: 2px 8px;
+border-radius: 999px;
+font-size: 0.7rem;
+}
+
+/* Notion Sync */
+.notion-steps {
+display: flex;
+flex-direction: column;
+gap: 12px;
+}
+.notion-step {
+display: flex;
+gap: 14px;
+padding: 14px;
+background: var(--bg-elevated);
+border: 1px solid var(--border);
+border-radius: var(--radius-sm);
+}
+.notion-step-num {
+width: 32px;
+height: 32px;
+background: var(--accent-dim);
+color: var(--accent);
+border-radius: 50%;
+display: flex;
+align-items: center;
+justify-content: center;
+font-weight: 700;
+font-size: 1rem;
+flex-shrink: 0;
+}
+.notion-step-content { flex: 1; }
+.notion-step-title {
+font-weight: 600;
+margin-bottom: 4px;
+}
+.notion-step-desc {
+font-size: 0.85rem;
+color: var(--fg-muted);
+}
+
+/* Key Principles */
+.principles-grid {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+gap: 12px;
+}
+.principle-card {
+padding: 16px;
+background: var(--bg-elevated);
+border: 1px solid var(--border);
+border-radius: var(--radius-sm);
+text-align: center;
+transition: all var(--transition);
+}
+.principle-card:hover {
+border-color: var(--accent);
+transform: translateY(-2px);
+}
+.principle-icon {
+font-size: 1.5rem;
+margin-bottom: 8px;
+}
+.principle-title {
+font-weight: 600;
+font-size: 0.95rem;
+margin-bottom: 4px;
+}
+.principle-desc {
+font-size: 0.8rem;
+color: var(--fg-muted);
+}
+
+/* Footer */
+.footer {
+margin-top: 48px;
+padding-top: 24px;
+border-top: 1px solid var(--border);
+text-align: center;
+color: var(--fg-subtle);
+font-size: 0.85rem;
+}
+.footer a { color: var(--accent); text-decoration: none; }
+.footer a:hover { text-decoration: underline; }
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+* { transition: none !important; animation: none !important; }
+}
+
+/* Focus visible */
+:focus-visible {
+outline: 2px solid var(--accent);
+outline-offset: 2px;
+}
+
+/* Print */
+@media print {
+body { background: white; color: black; padding: 0; }
+.card { break-inside: avoid; box-shadow: none; border: 1px solid #ccc; }
+.header::after { background: #ca8a04; }
+.rhythm-card::before { background: #ca8a04; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+<header class="header">
+<div class="badge">Workflow Práctico · 12 Semanas</div>
+<h1>Curriculum Hermes + n8n</h1>
+<p class="subtitle">Cómo consumirlo semana a semana con tu horario real</p>
+</header>
+
+<!-- HORARIO SEMANAL -->
+<section class="section">
+<h2 class="section-title">Tu Horario Base (UTC-4 / Caracas)</h2>
+<div class="card">
+<div class="schedule-grid">
+<div class="schedule-time">05:30–07:30</div>
+<div class="schedule-block study"><span class="schedule-label">Bloque Estudio</span><span class="schedule-desc">Curriculum Hermes + n8n (2h foco profundo)</span></div>
+
+<div class="schedule-time">08:00–14:00</div>
+<div class="schedule-block trading"><span class="schedule-label">TRADING</span><span class="schedule-desc">Sesión activa — NO INTERRUMPIR salvo emergencia crítica</span></div>
+
+<div class="schedule-time">14:00–15:30</div>
+<div class="schedule-block free"><span class="schedule-label">Libre / Almuerzo</span><span class="schedule-desc">Recuperación, admin, tareas ligeras</span></div>
+
+<div class="schedule-time">15:30–17:00</div>
+<div class="schedule-block fixed"><span class="schedule-label">Martes/Jueves/Viernes/Sábado</span><span class="schedule-desc">Predicación (compromiso fijo)</span></div>
+
+<div class="schedule-time">17:00–18:30</div>
+<div class="schedule-block fixed"><span class="schedule-label">Miércoles</span><span class="schedule-desc">JW (compromiso fijo)</span></div>
+
+<div class="schedule-time">18:30–22:00</div>
+<div class="schedule-block study"><span class="schedule-label">Bloque Tarde (variable)</span><span class="schedule-desc">Práctica hands-on, labs, proyectos del curriculum</span></div>
+
+<div class="schedule-time">09:00–11:00</div>
+<div class="schedule-block fixed"><span class="schedule-label">Sábado / Domingo</span><span class="schedule-desc">JW / Predicación (compromiso fijo)</span></div>
+
+<div class="schedule-time">Resto fin de semana</div>
+<div class="schedule-block free"><span class="schedule-label">Flexible</span><span class="schedule-desc">Repaso, proyecto capstone, descanso real</span></div>
+</div>
+</div>
+</section>
+
+<!-- RITMO SEMANAL POR FASE -->
+<section class="section">
+<h2 class="section-title">Ritmo Semanal por Fase (12 Semanas)</h2>
+<div class="grid grid-2" id="rhythmGrid"></div>
+</section>
+
+<!-- CHECKLIST DIARIO -->
+<section class="section">
+<h2 class="section-title">Checklist Diario de Estudio (Mañana 05:30–07:30)</h2>
+<div class="card">
+<div class="checklist" id="dailyChecklist"></div>
+</div>
+</section>
+
+<!-- CHECKLIST SEMANAL -->
+<section class="section">
+<h2 class="section-title">Checklist Semanal (Domingo noche / Lunes temprano)</h2>
+<div class="card">
+<div class="checklist" id="weeklyChecklist"></div>
+</div>
+</section>
+
+<!-- NOTION SYNC -->
+<section class="section">
+<h2 class="section-title">Sincronía con Notion (Tu Fuente de Verdad)</h2>
+<div class="card">
+<div class="notion-steps" id="notionSteps"></div>
+</div>
+</section>
+
+<!-- PRINCIPIOS CLAVE -->
+<section class="section">
+<h2 class="section-title">Principios para que Funcione</h2>
+<div class="principles-grid">
+<div class="principle-card">
+<div class="principle-icon">🎯</div>
+<div class="principle-title">Una cosa a la vez</div>
+<div class="principle-desc">Termina el recurso actual antes de abrir el siguiente. No paralelices aprendizaje.</div>
+</div>
+<div class="principle-card">
+<div class="principle-icon">✍️</div>
+<div class="principle-title">Evidencia > Consumo</div>
+<div class="principle-desc">Cada recurso completado = nota en Notion + mini-proyecto o snippet de código. Si no hay output, no cuenta.</div>
+</div>
+<div class="principle-card">
+<div class="principle-icon">🔄</div>
+<div class="principle-title">Repaso semanal obligatorio</div>
+<div class="principle-desc">Domingo 30 min: revisa qué hiciste, qué atascó, qué va a Notion. Ajusta semana siguiente.</div>
+</div>
+<div class="principle-card">
+<div class="principle-icon">🛡️</div>
+<div class="principle-title">Protege el trading</div>
+<div class="principle-desc">08–14 es sagrado. Si el estudio sangra al trading, reduce alcance del curriculum, no horas de trading.</div>
+</div>
+<div class="principle-card">
+<div class="principle-icon">📦</div>
+<div class="principle-title">Proyecto incremental</div>
+<div class="principle-desc">Cada fase (Weeks 1-2, 3-4, etc.) deja un artefacto real: skill, workflow, script. Acumula hacia el Capstone.</div>
+</div>
+<div class="principle-card">
+<div class="principle-icon">⚡</div>
+<div class="principle-title">Acción > Perfección</div>
+<div class="principle-desc">Mejor un workflow feo que funcione que uno perfecto en teoría. Itera en Notion, no en la cabeza.</div>
+</div>
+</div>
+</section>
+
+<footer class="footer">
+DB Notion: <a href="https://app.notion.com/p/1ad1c412-3ba2-4ba6-91dd-415328bfa07f" target="_blank">1ad1c412-3ba2-4ba6-91dd-415328bfa07f</a> · 
+Script creación items: <code>/home/adminuser/create_notion_items.py</code> · 
+Auditoría: <code>HERMES_N8N_CURRICULUM_AUDIT_AUG2026.md</code>
+</footer>
+</div>
+
+<script>
+// ===== DATA =====
+const PHASES = [
+{ week: "1–2", phase: "Foundations", topics: ["Hermes Setup", "n8n Basics", "Free APIs", "Desktop App", "First Workflow"], current: true },
+{ week: "3–4", phase: "Core Skills", topics: ["AI Agent Node", "MCP Client", "Expressions v2", "Webhooks", "Error Handling"], current: false },
+{ week: "5–6", phase: "Intermediate", topics: ["MCP Integration", "Skills Authoring", "Delegation", "Cron Jobs", "Notion MCP"], current: false },
+{ week: "7–8", phase: "Advanced", topics: ["Observability", "Resilience", "Secrets", "Testing", "Deployment"], current: false },
+{ week: "9–12", phase: "Production", topics: ["Capstone", "Multi-Agent", "Hardening", "Optimization", "Runbooks"], current: false }
+];
+
+const DAILY_CHECKLIST = [
+{ title: "Abrir Notion → Vista semana actual", meta: ["5 min", "Contexto"] },
+{ title: "Ver 1 recurso (video/doc) + tomar notas", meta: ["60-90 min", "Consumo activo"] },
+{ title: "Hands-on: replicar / adaptar lo visto", meta: ["30-60 min", "Práctica"] },
+{ title: "Guardar evidencia en Notion (snippet, link, captura)", meta: ["5 min", "Output"] },
+{ title: "Marcar recurso como Done en Notion", meta: ["1 min", "Tracking"] }
+];
+
+const WEEKLY_CHECKLIST = [
+{ title: "Revisar progreso semana: ¿cuántos recursos Done?", meta: ["Domingo", "Métrica"] },
+{ title: "Identificar 1 bloqueo / duda → buscar respuesta o pedir ayuda", meta: ["Domingo", "Desbloqueo"] },
+{ title: "Planificar recursos exactos para semana siguiente", meta: ["Lunes 05:30", "Plan"] },
+{ title: "Actualizar propiedad 'Week' y 'Status' en Notion", meta: ["Lunes", "Hygiene"] },
+{ title: "Mini-retro: ¿qué funcionó? ¿qué ajustar?", meta: ["Domingo", "Mejora"] }
+];
+
+const NOTION_STEPS = [
+{ title: "Abrir BD Curriculum", desc: "https://app.notion.com/p/1ad1c412-3ba2-4ba6-91dd-415328bfa07f — filtrar por vista 'Week X-Y'" },
+{ title: "Leer recurso asignado", desc: "Click en URL del recurso → consumir (video velocidad 1.25x / doc scroll activo)" },
+{ title: "Hacer hands-on", desc: "Replicar en tu n8n local (http://127.0.0.1:5678) o Hermes (:8000)" },
+{ title: "Registrar evidencia", desc: "En la página Notion del recurso: añadir bloque 'Evidence' con código, screenshot, link deploy, nota" },
+{ title: "Marcar Completed ✓", desc: "Checkbox 'Completed' = true → auto-aparece en vista 'Done' y progreso semanal" },
+{ title: "Sync automático (opcional)", desc: "Workflow n8n cron cada 30 min lee BD → actualiza Hermes / trading-db si configurado" }
+];
+
+// ===== RENDER =====
+function renderRhythm() {
+const grid = document.getElementById('rhythmGrid');
+grid.innerHTML = PHASES.map(p => `
+<div class="card rhythm-card${p.current ? ' current-week' : ''}">
+<div class="rhythm-card-header">
+<span class="rhythm-week">Weeks ${p.week}</span>
+<span class="rhythm-phase">${p.phase}</span>
+</div>
+<div class="rhythm-topics">
+${p.topics.map(t => `<span class="topic-tag">${t}</span>`).join('')}
+</div>
+<div class="rhythm-progress">
+<div class="progress-bar"><div class="progress-fill" style="width:${p.current ? '15%' : '0%'}"></div></div>
+<span class="progress-text">${p.current ? '15%' : '0%'}</span>
+</div>
+</div>
+`).join('');
+}
+
+function renderChecklist(containerId, items) {
+const container = document.getElementById(containerId);
+container.innerHTML = items.map((item, i) => `
+<div class="checklist-item" data-index="${i}" tabindex="0" role="checkbox" aria-checked="false">
+<div class="checklist-checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+<div class="checklist-content">
+<div class="checklist-title">${item.title}</div>
+<div class="checklist-meta">${item.meta.map(m => `<span class="meta-tag">${m}</span>`).join('')}</div>
+</div>
+</div>
+`).join('');
+
+// Interactividad
+container.querySelectorAll('.checklist-item').forEach(el => {
+el.addEventListener('click', () => toggleCheck(el));
+el.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggleCheck(el); } });
+});
+function toggleCheck(el) {
+const done = el.classList.toggle('done');
+el.setAttribute('aria-checked', done);
+}
+}
+
+function renderNotionSteps() {
+const container = document.getElementById('notionSteps');
+container.innerHTML = NOTION_STEPS.map((s, i) => `
+<div class="notion-step">
+<div class="notion-step-num">${i+1}</div>
+<div class="notion-step-content">
+<div class="notion-step-title">${s.title}</div>
+<div class="notion-step-desc">${s.desc}</div>
+</div>
+</div>
+`).join('');
+}
+
+// Init
+renderRhythm();
+renderChecklist('dailyChecklist', DAILY_CHECKLIST);
+renderChecklist('weeklyChecklist', WEEKLY_CHECKLIST);
+renderNotionSteps();
+
+// Persistencia localStorage para checkboxes
+function saveChecks() {
+['dailyChecklist','weeklyChecklist'].forEach(id => {
+const checks = Array.from(document.querySelectorAll(`#${id} .checklist-item`)).map(el => el.classList.contains('done'));
+localStorage.setItem(`curriculum_${id}`, JSON.stringify(checks));
+});
+}
+function loadChecks() {
+['dailyChecklist','weeklyChecklist'].forEach(id => {
+const saved = JSON.parse(localStorage.getItem(`curriculum_${id}`) || '[]');
+document.querySelectorAll(`#${id} .checklist-item`).forEach((el, i) => {
+if (saved[i]) { el.classList.add('done'); el.setAttribute('aria-checked', 'true'); }
+});
+});
+}
+loadChecks();
+document.querySelectorAll('.checklist-item').forEach(el => el.addEventListener('click', saveChecks));
+
+// Reset semanal automático (lunes 00:00) - solo daily
+function scheduleWeeklyReset() {
+const now = new Date();
+const nextMonday = new Date(now);
+nextMonday.setDate(now.getDate() + ((1 + 7 - now.getDay()) % 7 || 7));
+nextMonday.setHours(0,0,0,0);
+const ms = nextMonday - now;
+setTimeout(() => {
+const daily = document.querySelectorAll('#dailyChecklist .checklist-item');
+daily.forEach(el => { el.classList.remove('done'); el.setAttribute('aria-checked','false'); });
+localStorage.removeItem('curriculum_dailyChecklist');
+scheduleWeeklyReset();
+}, ms);
+}
+scheduleWeeklyReset();
+</script>
+</body>
+</html>
